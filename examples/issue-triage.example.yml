@@ -1,0 +1,86 @@
+# .github/issue-triage.yml — EXAMPLE
+#
+# Copy this to your repo's .github/issue-triage.yml and edit it. Every field is optional;
+# delete what you don't need. Full schema + how each field is used:
+#   skills/issue-creator/references/triage-config-format.md
+#
+# This example is for a small product team with a backend, a frontend, and infra. Replace the
+# handles, paths, keywords, and label names with yours.
+
+# Language the skill writes issues in for this repo.
+language: en                          # es | en | pt | fr | ...
+
+# Title convention to match. Pick the one your repo already uses.
+title_style: conventional-commits     # conventional-commits → "fix(area): ..." / "feat(area): ..."
+                                      # bracketed            → "[Bug] ..." / "[Feature] ..."
+                                      # plain                → "Sentence-style descriptive title"
+
+# OPTIONAL — only needed if your label names aren't the obvious ones. The skill matches
+# bug→bug, feature→feature/enhancement, etc. heuristically without this. Omit any line whose
+# label your repo doesn't have.
+labels:
+  type:
+    bug: bug
+    feature: enhancement              # e.g. some repos use "mejora", "feature", "feat"
+    chore: chore
+    docs: docs
+    infra: infra
+    security: security
+  state:
+    ready: ready                      # added when the issue genuinely has enough to start
+    blocked: blocked
+    needs_triage: needs-triage        # set "" or omit → skill leaves it unassigned instead
+  priority:
+    urgent: urgent                    # name of your "top severity" label (no entry for "normal")
+
+# Areas: how to recognize each, the label to apply, who owns it.
+areas:
+  - name: backend
+    label: backend
+    paths: ["backend/**", "core/**", "scripts/**", "*.py"]
+    keywords: ["API", "FastAPI", "database", "rate limit", "auth", "payment", "queue", "worker"]
+    owners: [octocat, hubot]          # the skill picks one (round-robins / balances by open load)
+  - name: frontend
+    label: frontend
+    paths: ["frontend/**", "apps/**", "packages/**", "*.tsx", "*.jsx"]
+    keywords: ["UI", "UX", "React", "Next.js", "Tailwind", "checkout", "form", "modal", "calendar"]
+    owners: [monalisa]
+  - name: infra
+    label: infra
+    paths: [".github/**", "Dockerfile*", "docker-compose*.yml", "**/Dockerfile", "terraform/**"]
+    keywords: ["Docker", "CI", "CD", "GitHub Actions", "deploy", "Terraform", "Vercel", "Railway"]
+    owners: [octocat]
+
+# Routing that overrides area-based assignment. First matching rule wins.
+special_routing:
+  # The tech lead takes the crown-jewel business logic regardless of which folder it's in.
+  - login: octocat
+    assign: true                      # true → assignee; false → just @-mention
+    when:
+      keywords: ["billing engine", "pricing", "session pool", "self-heal", "load balanc", "core algorithm"]
+      labels: []                      # e.g. ["security"] to route all security issues here
+    note: "Owns the crown-jewel business logic."
+  # ...and the riskiest UX calls.
+  - login: monalisa
+    assign: true
+    when:
+      keywords: ["redesign", "onboarding flow", "checkout flow", "navigation overhaul"]
+    note: "High-stakes UX decisions."
+
+# People to keep in the loop but never assign implementation work to.
+non_implementers:
+  - login: hubot                      # (pretend hubot is the PM/QA here)
+    role: "PM / QA"
+    cc_when:
+      keywords: ["roadmap", "prioritization", "QA", "test plan", "staging", "release", "milestone", "regression"]
+    note: "Owns prioritization, QA, staging verification. Tag, don't assign."
+
+# Defaults.
+defaults:
+  state_label: ready                  # state label added when the issue is actionable ("" = none)
+  milestone: ""                       # "" = don't set one unless asked; or e.g. "v1.0"
+  project: ""                         # "" = don't add to a board; or "owner/number", e.g. "octo-org/4"
+
+# Does this repo have an auto-triage bot (a workflow on `issues: [opened]` that labels/assigns)?
+# If true, the skill still proposes labels/assignee in the preview but notes the bot will refine them.
+auto_triage_bot: false
